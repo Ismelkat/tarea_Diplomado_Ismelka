@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Registro de Usuario</title>
+  <style>
+    body { background:#f4f6fb; font-family:sans-serif; display:flex; justify-content:center; align-items:center; min-height:100vh; margin:0; }
+    .card { background:#fff; padding:2rem; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,0.1); width:360px; }
+    h1 { margin:0 0 1.5rem; font-size:1.5rem; color:#1f2937; }
+    label { font-weight:600; font-size:14px; color:#374151; }
+    input { width:100%; padding:10px; margin:6px 0 14px; border:1px solid #d1d5db; border-radius:8px; font-size:14px; box-sizing:border-box; }
+    button { width:100%; padding:12px; background:#2563eb; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:700; cursor:pointer; }
+    #status-box { margin-top:16px; padding:12px; border-radius:8px; font-weight:600; text-align:center; border:1px solid #e5e7eb; color:#6b7280; }
+    #status-box.procesando { color:#d97706; }
+    #status-box.exito { color:#15803d; }
+    #status-box.error { color:#dc2626; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Registro de Usuario</h1>
+    <label for="nombre">Nombre</label>
+    <input id="nombre" type="text" placeholder="Tu nombre completo" />
+    <label for="email">Email</label>
+    <input id="email" type="email" placeholder="tu@email.com" />
+    <label for="password">Contraseña</label>
+    <input id="password" type="password" placeholder="********" />
+    <button id="btn-registrar">Registrar</button>
+    <div id="status-box">Estado: Esperando registro...</div>
+  </div>
+  <script>
+    document.getElementById('btn-registrar').addEventListener('click', function() {
+      var nombre = document.getElementById('nombre').value.trim();
+      var email = document.getElementById('email').value.trim();
+      var password = document.getElementById('password').value.trim();
+      var statusBox = document.getElementById('status-box');
+      if (!nombre || !email || !password) {
+        statusBox.className = 'error';
+        statusBox.textContent = 'Estado: Completa todos los campos';
+        return;
+      }
+      statusBox.className = 'procesando';
+      statusBox.textContent = 'Estado: Procesando...';
+      setTimeout(function() {
+        statusBox.className = 'exito';
+        statusBox.textContent = 'Estado: Usuario Creado Exitosamente';
+      }, 2000);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+name: QA Pipeline - Registro de Usuario
+
+on:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  e2e-tests:
+    name: Tests E2E Playwright
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Levantar Kafka con Docker
+        working-directory: .
+        run: docker compose up -d
+
+      - name: Esperar que Kafka este listo
+        run: sleep 15
+
+      - name: Instalar dependencias del backend
+        working-directory: backend
+        run: npm install
+
+      - name: Iniciar backend
+        working-directory: backend
+        run: node server.js &
+
+      - name: Iniciar worker
+        working-directory: backend
+        run: node worker.js &
+
+      - name: Instalar dependencias del frontend
+        working-directory: frontend
+        run: npm install
+
+      - name: Iniciar frontend
+        working-directory: frontend
+        run: npm run dev &
+
+      - name: Esperar que servicios esten listos
+        run: sleep 10
+
+      - name: Instalar dependencias de tests
+        working-directory: tests
+        run: npm install
+
+      - name: Instalar Playwright
+        working-directory: tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Ejecutar tests E2E
+        working-directory: tests
+        run: npx playwright test --config=playwright.config.js
+
+      - name: Subir reporte HTML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ github.run_number }}
+          path: tests/playwright-report/
+          retention-days: 30
+
+      - name: Subir evidencias de fallos
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-failures-${{ github.run_number }}
+          path: tests/test-results/
+          retention-days: 15
