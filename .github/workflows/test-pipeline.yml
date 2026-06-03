@@ -21,11 +21,10 @@ jobs:
           node-version: "20"
 
       - name: Levantar Kafka con Docker
-        working-directory: .
         run: docker compose up -d
 
       - name: Esperar que Kafka este listo
-        run: sleep 15
+        run: sleep 20
 
       - name: Instalar dependencias del backend
         working-directory: backend
@@ -45,10 +44,13 @@ jobs:
 
       - name: Iniciar frontend
         working-directory: frontend
-        run: npm run dev &
+        run: npm run dev -- --port 5174 &
 
-      - name: Esperar que servicios esten listos
-        run: sleep 10
+      - name: Esperar que frontend este listo
+        run: |
+          echo "Esperando frontend..."
+          timeout 30 bash -c 'until curl -sf http://localhost:5174 > /dev/null 2>&1; do sleep 2; done'
+          echo "Frontend listo"
 
       - name: Instalar dependencias de tests
         working-directory: tests
